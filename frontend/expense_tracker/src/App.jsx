@@ -4,6 +4,8 @@ import SignUp from './pages/Auth/SignUp';
 import Home from './pages/Dashboard/Home';
 import Income from './pages/Dashboard/Income';
 import Expense from './pages/Dashboard/Expense';
+import Budgets from './pages/Dashboard/Budgets';
+import AllTransactions from './pages/Dashboard/AllTransactions';
 
 
 import {
@@ -24,10 +26,13 @@ const App = () => {
             <Route path='/dashboard' exact element={<Home />} />
             <Route path='/income' exact element={<Income />} />
             <Route path='/expense' exact element={<Expense />} />
+            <Route path='/budgets' exact element={<Budgets />} />
+            <Route path='/transactions' exact element={<AllTransactions />} />
           </Routes>
         </Router>
 
         <Toaster
+          position="top-center"
           toastOptions={{
             className: '',
             style: { fontSize: '13px' },

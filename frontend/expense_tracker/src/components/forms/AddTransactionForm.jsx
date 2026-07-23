@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Input from "../inputs/Input";
+import TagInput from "../inputs/TagInput";
 import EmojiPickerPopup from "../inputs/EmojiPickerPopup";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
 
 // type: "income" | "expense"
 // initialValues (optional): { icon, category, source, amount, date } — pass this to edit an existing transaction
@@ -16,9 +19,24 @@ const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
     initialValues?.date ? initialValues.date.slice(0, 10) : ""
   );
   const [error, setError] = useState("");
+  const [tagOptions, setTagOptions] = useState([]);
 
   const labelText = type === "expense" ? "Category" : "Source";
   const labelPlaceholder = type === "expense" ? "e.g. Groceries" : "e.g. Salary";
+
+  // Load the tags (categories/sources) this user has used before, so they
+  // show up as suggestions instead of being retyped from scratch every time
+  useEffect(() => {
+    const fetchTagOptions = async () => {
+      try {
+        const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_CATEGORIES(type));
+        setTagOptions(response.data || []);
+      } catch (error) {
+        console.error("Failed to load existing categories:", error);
+      }
+    };
+    fetchTagOptions();
+  }, [type]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -51,12 +69,17 @@ const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
     <form onSubmit={handleSubmit}>
       <EmojiPickerPopup icon={icon} onSelect={setIcon} />
 
-      <Input
+      <TagInput
         value={label}
-        onChange={({ target }) => setLabel(target.value)}
+        onChange={setLabel}
         label={labelText}
         placeholder={labelPlaceholder}
-        type="text"
+        options={tagOptions}
+        onSelectOption={(option) => {
+          // Bring back the icon that was used with this tag last time, but
+          // don't clobber an icon the user has already picked manually
+          if (option.icon && !icon) setIcon(option.icon);
+        }}
       />
 
       <Input

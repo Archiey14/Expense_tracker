@@ -131,5 +131,86 @@
     "source": "salary",
     "icon": null,
     "createdAt": "2026-07-23T07:25:31.897Z"
+  },
+  {
+    "_id": "163b991f-493a-4c1e-85d8-84ad5c77f543",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-07-10",
+    "source": "Freelancing",
+    "icon": null,
+    "createdAt": "2026-07-23T14:42:30.645Z"
+  },
+  {
+    "_id": "6dc4f5a3-dec5-4300-a126-e0d20e86c5ec",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-07-01",
+    "source": "salary",
+    "icon": null,
+    "createdAt": "2026-07-23T14:53:05.702Z"
+  },
+  {
+    "_id": "da02e959-9794-4c85-850c-90569920b4b1",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "expense",
+    "amount": 1200,
+    "date": "2026-07-04",
+    "category": "shopping",
+    "icon": null,
+    "createdAt": "2026-07-23T14:53:19.597Z"
+  },
+  {
+    "_id": "e27ecbd3-3151-44af-abc1-3b520660d7d6",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "expense",
+    "amount": 3000,
+    "date": "2026-07-10",
+    "category": "groceries",
+    "icon": null,
+    "createdAt": "2026-07-23T14:53:31.521Z"
+  },
+  {
+    "_id": "02cf55c6-a190-4604-8499-51cc8dbd60ed",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "expense",
+    "amount": 5000,
+    "date": "2026-07-14",
+    "category": "Gift",
+    "icon": "",
+    "createdAt": "2026-07-23T14:53:59.638Z",
+    "updatedAt": "2026-07-23T14:54:22.575Z"
+  },
+  {
+    "_id": "e52397d6-44dd-4542-b625-a6fa511d65a2",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "expense",
+    "amount": 3000,
+    "date": "2026-07-17",
+    "category": "medicine",
+    "icon": null,
+    "createdAt": "2026-07-23T14:56:00.436Z"
+  },
+  {
+    "_id": "d9dd651a-9909-43f2-8ce8-2e5adb09e7dc",
+    "userId": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "type": "income",
+    "amount": 3000,
+    "date": "2026-07-08",
+    "source": "freelancing",
+    "icon": null,
+    "createdAt": "2026-07-23T15:31:32.880Z"
+  },
+  {
+    "_id": "a9328cf8-aa31-42ca-96bc-d379fe38ce21",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 20000,
+    "date": "2026-07-22",
+    "category": "school fees",
+    "icon": null,
+    "createdAt": "2026-07-23T19:05:14.879Z"
   }
 ]

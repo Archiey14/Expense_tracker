@@ -7,10 +7,13 @@ const {
   updateTransaction,
   deleteTransaction,
   getDashboardData,
+  getCategories,
 } = require('../controllers/transactionController');
 
 router.post('/', protect, addTransaction);
 router.get('/', protect, getTransactions);
+// Placed before any /:id-style routes so "categories" is never mistaken for an id
+router.get('/categories', protect, getCategories);
 router.put('/:id', protect, updateTransaction);
 router.delete('/:id', protect, deleteTransaction);
 router.get('/dashboard', protect, getDashboardData);

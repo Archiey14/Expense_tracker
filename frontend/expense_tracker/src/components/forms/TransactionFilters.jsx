@@ -1,0 +1,76 @@
+import React from "react";
+import { LuSearch } from "react-icons/lu";
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+// Reusable search + month/year filter bar for transaction list pages
+// (Income, Expense, All Transactions). Fully controlled — the parent page
+// owns the state and decides how/when to refetch.
+const TransactionFilters = ({
+  search,
+  onSearchChange,
+  month,
+  onMonthChange,
+  year,
+  onYearChange,
+  searchPlaceholder = "Search by name",
+}) => {
+  const hasActiveFilters = search || month || year;
+
+  const clearFilters = () => {
+    onSearchChange("");
+    onMonthChange("");
+    onYearChange("");
+  };
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
+      <div className="flex items-center flex-1 border border-gray-200 rounded-xl px-3.5 py-2.5 bg-gray-50 focus-within:border-violet-400 focus-within:bg-white transition-all">
+        <LuSearch className="text-gray-400 mr-2 shrink-0" size={16} />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder={searchPlaceholder}
+          className="w-full bg-transparent outline-none text-sm text-gray-800 placeholder:text-gray-300"
+        />
+      </div>
+
+      <select
+        value={month}
+        onChange={(e) => onMonthChange(e.target.value)}
+        className="border border-gray-200 rounded-xl px-3 py-2.5 bg-gray-50 text-sm text-gray-700 outline-none focus:border-violet-400 cursor-pointer"
+      >
+        <option value="">All Months</option>
+        {MONTHS.map((m, i) => (
+          <option key={m} value={i + 1}>
+            {m}
+          </option>
+        ))}
+      </select>
+
+      <input
+        type="number"
+        value={year}
+        onChange={(e) => onYearChange(e.target.value)}
+        placeholder="Year"
+        className="w-24 border border-gray-200 rounded-xl px-3 py-2.5 bg-gray-50 text-sm text-gray-700 outline-none placeholder:text-gray-300 focus:border-violet-400"
+      />
+
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={clearFilters}
+          className="text-xs text-violet-600 hover:text-violet-700 whitespace-nowrap px-1"
+        >
+          Clear filters
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default TransactionFilters;

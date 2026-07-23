@@ -5,6 +5,7 @@ export const API_PATHS = {
     LOGIN: "/api/auth/login",
     SIGNUP: "/api/auth/signup",
     GET_PROFILE: "/api/auth/profile",
+    UPDATE_PROFILE: "/api/auth/profile",
   },
   TRANSACTIONS: {
     ADD: "/api/transactions",
@@ -12,5 +13,11 @@ export const API_PATHS = {
     UPDATE: (id) => `/api/transactions/${id}`,
     DELETE: (id) => `/api/transactions/${id}`,
     GET_DASHBOARD: "/api/transactions/dashboard",
+    GET_CATEGORIES: (type) => `/api/transactions/categories?type=${type}`,
+  },
+  BUDGETS: {
+    ADD: "/api/budgets",
+    GET_ALL: "/api/budgets",
+    DELETE: (id) => `/api/budgets/${id}`,
   },
 };

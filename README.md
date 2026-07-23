@@ -1,85 +1,75 @@
 # Expense Tracker
 
-A full-stack expense tracker where users can sign up, log in, and track their income and expenses with a dashboard summary and monthly trend chart.
+A personal finance app I built to track income, expenses, and monthly budgets — all in one place. It started as a simple tracker but grew into something with a proper dashboard, savings insights, budget alerts, and profile management.
 
-## Features
+---
 
-- **Authentication** — signup (with optional profile photo upload) and login using JWT, passwords hashed with bcrypt
-- **Protected routes** — all transaction endpoints require a valid JWT; frontend redirects unauthenticated users to `/login`
-- **Income & Expense tracking** — add, edit, and delete entries, each with a category/source, amount, date, and an optional emoji icon
-- **Dashboard** — total balance, total income, total expense, a list of recent transactions, and a bar chart of income vs. expense for the last 7 months
-- **Toast notifications** for success/error feedback on every action
+## What it does
+
+At its core it's pretty straightforward — you log in, add your income and expenses, set budgets for categories you tend to overspend on, and the dashboard shows you where you stand. A few things I'm happy with:
+
+- The **savings pie chart** on the dashboard breaks down which months you actually saved money and highlights your best one
+- **Budget progress bars** change colour as you approach the limit (amber at 75%, red when over) and show you the exact overage amount right on the card
+- Over-budget alerts only pop up as toasts on the Budgets page — not every time you open the dashboard, which gets annoying fast
+- You can **edit your profile** by hovering over your avatar in the sidebar — a pencil icon appears, click it and a modal lets you update your name, email or photo without leaving the page
+
+---
 
 ## Screenshots
 
 **Login**
-![Login page](docs/screenshots/login.png)
+![Login](docs/screenshots/login.png)
 
-**Dashboard** — totals, recent transactions, and monthly income vs. expense chart
+**Dashboard** — balance summary, recent transactions, monthly bar chart
 ![Dashboard](docs/screenshots/dashboard.png)
 
-**Income**
-![Income page](docs/screenshots/income.png)
+**Dashboard (scrolled)** — budget preview and savings pie chart
+![Dashboard budgets and savings](docs/screenshots/dashboard-budgets-savings.png)
 
-**Expense**
-![Expense page](docs/screenshots/expense.png)
+**Budgets** — progress bars, over-budget warnings, toasts
+![Budgets](docs/screenshots/budgets.png)
 
-## Tech Stack
+**Income** — filterable list with month selector
+![Income](docs/screenshots/income.png)
 
-**Backend:** Node.js, Express, JWT, bcrypt, Multer (file uploads), flat JSON files as the data store (no database setup required)
+**All Transactions** — everything in one place, searchable
+![Transactions](docs/screenshots/transactions.png)
 
-**Frontend:** React 19, Vite, React Router, Tailwind CSS, Axios, Recharts, react-hot-toast, emoji-picker-react
+---
 
-## Project Structure
+## Tech stack
 
-```
-Expense_tracker/
-├── backend/
-│   ├── controllers/       # request handlers (auth, transactions)
-│   ├── middleware/        # JWT auth guard, multer upload config
-│   ├── routes/             # Express route definitions
-│   ├── utils/fileDB.js    # read/write helpers for the JSON data files
-│   ├── data/               # users.json, transactions.json (the "database")
-│   ├── uploads/            # uploaded profile photos
-│   └── server.js
-└── frontend/expense_tracker/
-    ├── src/
-    │   ├── pages/           # Login, SignUp, Dashboard Home, Income, Expense
-    │   ├── components/      # layouts, cards, forms, modal, inputs
-    │   ├── context/         # UserContext (current logged-in user)
-    │   ├── hooks/           # useUserAuth (protects dashboard pages)
-    │   └── utils/           # axios instance, API paths, validators
-    └── index.html
-```
+**Backend** — Node.js + Express, JWT auth, bcrypt for passwords, Multer for photo uploads, flat JSON files as the data store (no database setup needed)
 
-## Getting Started
+**Frontend** — React 19, Vite, React Router v6, Tailwind CSS v4, Axios, Recharts, react-hot-toast, emoji-picker-react
 
-### Prerequisites
-- Node.js 18+ and npm
+---
 
-### 1. Backend setup
+## Getting started
+
+You'll need Node.js 18+ and npm.
+
+### 1. Start the backend
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file in `backend/` (see `.env.example`):
+Create a `.env` file in `backend/` — there's a `.env.example` to copy from:
 
 ```
-JWT_SECRET=replace_with_a_long_random_string
+JWT_SECRET=any_long_random_string
 PORT=8000
 ```
-
-Start the backend:
 
 ```bash
 npm run dev
 ```
 
-The API runs at `http://localhost:8000`.
+API runs at `http://localhost:8000`.
 
-### 2. Frontend setup
+### 2. Start the frontend
 
 ```bash
 cd frontend/expense_tracker
@@ -87,27 +77,109 @@ npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5173` (Vite's default port).
+App runs at `http://localhost:5173`.
 
-## API Reference
+---
 
-All `/api/transactions/*` routes require an `Authorization: Bearer <token>` header.
+## API
 
-| Method | Endpoint | Description |
+Protected routes need an `Authorization: Bearer <token>` header.
+
+### Auth
+
+| Method | Endpoint | What it does |
 |---|---|---|
-| POST | `/api/auth/signup` | Create an account (`multipart/form-data`: fullName, email, password, profilePic\*) |
-| POST | `/api/auth/login` | Log in (`fullName`/`password` → returns JWT) |
-| GET | `/api/auth/profile` | Get the logged-in user's profile |
+| POST | `/api/auth/signup` | Create account (`multipart/form-data` — `fullName`, `email`, `password`, optional `profilePic`) |
+| POST | `/api/auth/login` | Sign in — returns a JWT + user object |
+| GET | `/api/auth/profile` | Get the logged-in user |
+| PUT | `/api/auth/profile` | Update name, email, or profile photo |
+
+### Transactions
+
+| Method | Endpoint | What it does |
+|---|---|---|
 | POST | `/api/transactions` | Add an income or expense entry |
-| GET | `/api/transactions?type=income\|expense` | List the user's transactions, optionally filtered by type |
-| PUT | `/api/transactions/:id` | Update a transaction |
+| GET | `/api/transactions` | List transactions (filter by `?type=income\|expense`, month, year, search) |
+| PUT | `/api/transactions/:id` | Edit a transaction |
 | DELETE | `/api/transactions/:id` | Delete a transaction |
-| GET | `/api/transactions/dashboard` | Totals, recent transactions, and last-7-months chart data |
+| GET | `/api/transactions/dashboard` | Summary totals + recent transactions + monthly chart data |
 
-\* `profilePic` is optional.
+### Budgets
 
-## Known Limitations / Possible Next Steps
+| Method | Endpoint | What it does |
+|---|---|---|
+| POST | `/api/budgets` | Set a monthly limit for a category |
+| GET | `/api/budgets` | Get all budgets with live `spent`, `percentUsed`, `status`, and `remaining` |
+| DELETE | `/api/budgets/:id` | Remove a budget |
 
-- Data is stored in flat JSON files rather than a real database — fine for a demo/assignment, but not safe for concurrent writes at scale. A natural next step would be migrating to MongoDB.
-- No search, filtering by date range, or pagination on the transaction lists yet.
-- No password reset / forgot-password flow.
+---
+
+## Project structure
+
+```
+Expense_tracker/
+├── backend/
+│   ├── controllers/
+│   │   └── authController.js       # signup, login, getProfile, updateProfile
+│   ├── middleware/
+│   │   ├── authMiddleware.js        # JWT guard
+│   │   └── uploadMiddleware.js      # Multer — images only, 2 MB cap
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── transactionRoutes.js
+│   │   └── budgetRoutes.js
+│   ├── utils/fileDB.js              # read/write helpers for the JSON files
+│   ├── data/                        # users.json, transactions.json, budgets.json
+│   ├── uploads/                     # stored profile photos
+│   └── server.js
+└── frontend/expense_tracker/
+    └── src/
+        ├── pages/
+        │   ├── Auth/                # Login, SignUp
+        │   └── Dashboard/
+        │       ├── Home.jsx         # Main dashboard
+        │       ├── Income.jsx
+        │       ├── Expense.jsx
+        │       ├── Budgets.jsx
+        │       ├── AllTransactions.jsx
+        │       └── RecentTransactions.jsx
+        ├── components/
+        │   ├── layouts/
+        │   │   ├── AuthLayout.jsx   # Login/signup shell with entrance animations
+        │   │   ├── DashboardLayout.jsx
+        │   │   ├── SideMenu.jsx     # Sidebar with hover-to-edit avatar
+        │   │   ├── Navbar.jsx
+        │   │   └── InfoCard.jsx
+        │   ├── cards/
+        │   │   ├── TransactionChart.jsx    # Monthly bar chart
+        │   │   ├── BudgetProgressCard.jsx  # Colour-coded progress bar
+        │   │   ├── SavingsPieChart.jsx     # Monthly savings breakdown
+        │   │   └── TransactionInfoCard.jsx
+        │   ├── forms/
+        │   │   ├── AddTransactionForm.jsx
+        │   │   ├── AddBudgetForm.jsx
+        │   │   ├── EditProfileForm.jsx
+        │   │   └── TransactionFilters.jsx
+        │   ├── inputs/
+        │   │   ├── Input.jsx
+        │   │   ├── ProfilePhotoSelector.jsx
+        │   │   ├── TagInput.jsx
+        │   │   └── EmojiPickerPopup.jsx
+        │   └── Modal.jsx
+        ├── context/UserContext.jsx   # global user state
+        ├── hooks/useUserAuth.js      # auth guard for dashboard pages
+        └── utils/
+            ├── axiosInstance.js
+            ├── apiPaths.js
+            ├── data.js
+            └── helper.js
+```
+
+---
+
+## Known limitations
+
+- Data lives in JSON files which is fine for a project/demo but would need a real database (MongoDB, Postgres, etc.) before going anywhere near production
+- No pagination on the transaction list yet — could get slow with a lot of entries
+- No forgot-password / reset flow
+- Budget editing re-creates the entry via POST instead of a proper PUT — something to clean up later

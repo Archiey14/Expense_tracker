@@ -9,6 +9,7 @@ import { API_PATHS } from "../../utils/apiPaths";
 import Modal from "../../components/Modal";
 import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
+import TransactionFilters from "../../components/forms/TransactionFilters";
 
 const Expense = () => {
   useUserAuth();
@@ -18,11 +19,20 @@ const Expense = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
 
+  const [search, setSearch] = useState("");
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+
   const fetchExpenses = async () => {
     setLoading(true);
     try {
       const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_ALL, {
-        params: { type: "expense" },
+        params: {
+          type: "expense",
+          ...(month && { month }),
+          ...(year && { year }),
+          ...(search.trim() && { search: search.trim() }),
+        },
       });
       setExpenses(response.data || []);
     } catch (error) {
@@ -34,8 +44,12 @@ const Expense = () => {
   };
 
   useEffect(() => {
-    fetchExpenses();
-  }, []);
+    const timeout = setTimeout(() => {
+      fetchExpenses();
+    }, 300);
+    return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [month, year, search]);
 
   const closeModal = () => {
     setIsModalOpen(false);
@@ -89,13 +103,23 @@ const Expense = () => {
             </button>
           </div>
 
+          <TransactionFilters
+            search={search}
+            onSearchChange={setSearch}
+            month={month}
+            onMonthChange={setMonth}
+            year={year}
+            onYearChange={setYear}
+            searchPlaceholder="Search by category"
+          />
+
           {loading && (
             <p className="text-sm text-gray-400 mt-6">Loading...</p>
           )}
 
           {!loading && expenses.length === 0 && (
             <p className="text-sm text-gray-400 mt-6">
-              No expenses yet. Click "Add Expense" to log your first one.
+              No expenses match these filters.
             </p>
           )}
 

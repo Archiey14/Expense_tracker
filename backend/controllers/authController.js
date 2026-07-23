@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const { readUsers, writeUsers } = require('../utils/fileDB');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_this';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Generate JWT token for a user id
 const generateToken = (id) => {
@@ -93,6 +93,30 @@ exports.login = async(req,res)=>{
     return res.status(500).json({ message: 'Server error', error: err.message });
 }
 }
+
+exports.updateProfile = async (req, res) => {
+  try {
+    const { fullName, email } = req.body;
+    const users = readUsers();
+    const index = users.findIndex((u) => u.id === req.userId);
+
+    if (index === -1) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Only update fields that were actually sent
+    if (fullName) users[index].fullName = fullName;
+    if (email) users[index].email = email;
+    if (req.file) users[index].profileImageUrl = `/uploads/${req.file.filename}`;
+
+    writeUsers(users);
+
+    const { password: _, ...userWithoutPassword } = users[index];
+    return res.status(200).json(userWithoutPassword);
+  } catch (err) {
+    return res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
 
 exports.getProfile = async (req, res) => {
   try {

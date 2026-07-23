@@ -1,0 +1,40 @@
+<svg width="360" height="320" viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Original flat-style illustration: wallet with a rising trend card, coins -->
+
+  <!-- Soft ground shadow -->
+  <ellipse cx="180" cy="280" rx="120" ry="14" fill="#FFFFFF" opacity="0.08"/>
+
+  <!-- Trend card behind wallet -->
+  <rect x="150" y="60" width="150" height="180" rx="14" fill="#FFFFFF" opacity="0.12"/>
+  <polyline points="170,190 205,150 230,168 270,110" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <circle cx="270" cy="110" r="7" fill="#FFFFFF" opacity="0.85"/>
+
+  <!-- Wallet body -->
+  <rect x="55" y="120" width="200" height="140" rx="16" fill="#FFFFFF"/>
+  <rect x="55" y="120" width="200" height="46" rx="16" fill="#F3F0FF"/>
+
+  <!-- Wallet flap / card slot -->
+  <rect x="55" y="150" width="200" height="8" fill="#EDE7FF"/>
+
+  <!-- Wallet clasp -->
+  <circle cx="255" cy="190" r="14" fill="#7C3AED"/>
+  <circle cx="255" cy="190" r="5" fill="#FFFFFF"/>
+
+  <!-- Coins stack, front-left -->
+  <ellipse cx="95" cy="255" rx="34" ry="10" fill="#7C3AED"/>
+  <rect x="61" y="235" width="68" height="20" fill="#8B5CF6"/>
+  <ellipse cx="95" cy="235" rx="34" ry="10" fill="#A78BFA"/>
+
+  <ellipse cx="95" cy="235" rx="34" ry="10" fill="#7C3AED" opacity="0"/>
+  <rect x="65" y="218" width="60" height="18" fill="#9F7AEA"/>
+  <ellipse cx="95" cy="218" rx="30" ry="9" fill="#C4B5FD"/>
+
+  <!-- Small floating coin -->
+  <circle cx="285" cy="205" r="16" fill="#C4B5FD"/>
+  <circle cx="285" cy="205" r="16" fill="#FFFFFF" opacity="0.15"/>
+  <text x="285" y="211" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#7C3AED" text-anchor="middle">$</text>
+
+  <!-- Sparkle accents -->
+  <path d="M300 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" fill="#FFFFFF" opacity="0.5"/>
+  <path d="M70 90 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#FFFFFF" opacity="0.4"/>
+</svg>

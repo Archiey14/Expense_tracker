@@ -17,10 +17,10 @@
   },
   {
     "id": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
-    "fullName": "Myra",
+    "fullName": "Myru",
     "email": "myra@gmail.com",
     "password": "$2b$10$/13AUcw/XsAb774Q9f0c7OWa89zpi.W1XAM6Xh73LW/MYLM6ItQHe",
-    "profileImageUrl": "/uploads/1784545554361-7C876E52-6EDB-4765-9FF0-0C3B0260F44E.png",
+    "profileImageUrl": "/uploads/1784837642556- -2.jpeg",
     "createdAt": "2026-07-20T11:05:54.449Z"
   },
   {
@@ -30,5 +30,13 @@
     "password": "$2b$10$mA3/TBIzWzwdeBGkacFkEO8iQcTURzznurw7RyclFUTaXOP5xVqAG",
     "profileImageUrl": null,
     "createdAt": "2026-07-22T21:20:20.197Z"
+  },
+  {
+    "id": "48ee5090-a3d4-4497-8066-bade44578ea5",
+    "fullName": "Prakhar Upman",
+    "email": "prakhar@gmail.com",
+    "password": "$2b$10$7hC.p18YkGON7UlVWLuYquqQ5HkjhVIH6t1OS0ou8ZwpX.T1rmIUu",
+    "profileImageUrl": "/uploads/1784818292559-IMG_7101.jpeg",
+    "createdAt": "2026-07-23T14:51:32.683Z"
   }
 ]

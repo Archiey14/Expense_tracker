@@ -36,14 +36,68 @@ exports.addTransaction = async (req, res) => {
   }
 };
 
-// Get all transactions for the logged-in user (optionally filtered by type)
-exports.getTransactions = async (req, res) => {
+// Get the distinct categories/sources the user has used before, tag-style —
+// newest use wins so the icon shown matches the most recent time they used it.
+exports.getCategories = async (req, res) => {
   try {
     const { type } = req.query;
     let transactions = readTransactions().filter((t) => t.userId === req.userId);
 
     if (type) {
       transactions = transactions.filter((t) => t.type === type);
+    }
+
+    // newest first, so when we dedupe below, the most recently used icon for
+    // a given tag name is the one that sticks
+    transactions.sort(
+      (a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date)
+    );
+
+    const seen = new Map();
+    for (const t of transactions) {
+      const name = t.type === 'expense' ? t.category : t.source;
+      if (!name || !name.trim()) continue;
+
+      const key = name.trim().toLowerCase();
+      if (!seen.has(key)) {
+        seen.set(key, { name: name.trim(), icon: t.icon || null });
+      }
+    }
+
+    return res.status(200).json(Array.from(seen.values()));
+  } catch (err) {
+    return res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+// Get all transactions for the logged-in user, optionally filtered by:
+// - type: "income" | "expense"
+// - month: 1-12, year: e.g. 2026 (either can be used alone, or together)
+// - search: matches against the category/source name, case-insensitive
+exports.getTransactions = async (req, res) => {
+  try {
+    const { type, month, year, search } = req.query;
+    let transactions = readTransactions().filter((t) => t.userId === req.userId);
+
+    if (type) {
+      transactions = transactions.filter((t) => t.type === type);
+    }
+
+    if (month) {
+      const monthIndex = Number(month) - 1; // frontend sends 1-12
+      transactions = transactions.filter((t) => new Date(t.date).getMonth() === monthIndex);
+    }
+
+    if (year) {
+      transactions = transactions.filter((t) => new Date(t.date).getFullYear() === Number(year));
+    }
+
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      transactions = transactions.filter((t) => {
+        const label = t.type === 'expense' ? t.category : t.source;
+        return (label || '').toLowerCase().includes(q);
+      });
     }
 
     // newest first
@@ -133,17 +187,19 @@ exports.getDashboardData = async (req, res) => {
       .sort((a, b) => new Date(b.date) - new Date(a.date))
       .slice(0, 5);
 
-    // Build income/expense totals for each of the last 7 months, oldest first,
-    // so the dashboard chart reflects real data instead of placeholder numbers.
-    const MONTHS_TO_SHOW = 7;
+    // Build income/expense totals for all 12 months of a given calendar year
+    // (defaults to the current year), so the chart always covers Jan-Dec —
+    // including months that haven't happened yet (they'll just show 0 until
+    // a transaction is added) and months later than "today".
     const now = new Date();
+    const year = req.query.year ? Number(req.query.year) : now.getFullYear();
+
     const monthBuckets = [];
-    for (let i = MONTHS_TO_SHOW - 1; i >= 0; i--) {
-      const bucketDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    for (let month = 0; month < 12; month++) {
       monthBuckets.push({
-        year: bucketDate.getFullYear(),
-        month: bucketDate.getMonth(),
-        label: bucketDate.toLocaleString('en-US', { month: 'short' }),
+        year,
+        month,
+        label: new Date(year, month, 1).toLocaleString('en-US', { month: 'short' }),
       });
     }
 
@@ -170,6 +226,7 @@ exports.getDashboardData = async (req, res) => {
       totalExpense,
       recentTransactions,
       monthlyData,
+      year,
     });
   } catch (err) {
     return res.status(500).json({ message: 'Server error', error: err.message });

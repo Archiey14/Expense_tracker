@@ -23,6 +23,13 @@ const TransactionChart = ({ data, onViewMore }) => {
     { month: "Jul", income: 6800, expense: 5200 },
   ];
 
+  // Reflect the actual range covered by the chart data instead of a
+  // hardcoded label, so the caption never lies about what's shown.
+  const rangeLabel =
+    chartData.length > 0
+      ? `${chartData[0].month} to ${chartData[chartData.length - 1].month}`
+      : "";
+
   const CustomTooltip = ({ active, payload }) => {
     if (!active || !payload?.length) return null;
 
@@ -52,9 +59,9 @@ const TransactionChart = ({ data, onViewMore }) => {
     <div className="card h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h5 className="text-lg font-medium">All Transactions</h5>
+          <h5 className="text-lg font-semibold">All Transactions</h5>
           <p className="text-xs text-gray-400 mt-1">
-            2nd Jan to 21th Dec
+            {rangeLabel}
           </p>
         </div>
 

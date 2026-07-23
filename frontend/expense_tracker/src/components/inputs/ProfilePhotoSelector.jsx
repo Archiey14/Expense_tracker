@@ -9,9 +9,10 @@ import { LuUser, LuUpload, LuTrash } from 'react-icons/lu'
  * @param {File|null} props.image - Currently selected image file (or null)
  * @param {Function} props.setImage - Setter to update the selected image file
  */
-const ProfilePhotoSelector = ({ image, setImage }) => {
+const ProfilePhotoSelector = ({ image, setImage, existingPhotoUrl }) => {
   const inputRef = useRef(null)
-  const [previewUrl, setPreviewUrl] = useState(null)
+  // Seed the preview from an existing server photo when provided
+  const [previewUrl, setPreviewUrl] = useState(existingPhotoUrl || null)
 
   /**
    * Handles the file input's change event when a user picks an image
@@ -30,7 +31,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
    */
   const handleRemoveImage = () => {
     setImage(null)
-    setPreviewUrl(null)
+    setPreviewUrl(null) // clears both new pick and existing photo
   }
 
   /**

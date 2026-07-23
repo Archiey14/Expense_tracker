@@ -19,3 +19,18 @@ export const addThousandsSeparator = (num) => {
     ? `${formattedInteger}.${fractionalPart}`
     : formattedInteger;
 };
+
+// Fires one toast per category that's currently over budget, using the same
+// "₹X over budget this month" wording shown on the budget progress card.
+// Shared by the Dashboard and Budgets pages so the alert stays consistent
+// wherever budgets are fetched.
+export const notifyOverBudgets = (budgets, toast) => {
+  budgets
+    .filter((b) => b.status === "over")
+    .forEach((b) => {
+      toast.error(
+        `${b.category}: ₹${addThousandsSeparator(Math.abs(b.remaining))} over budget this month`,
+        { icon: "⚠️", duration: 5000 }
+      );
+    });
+};

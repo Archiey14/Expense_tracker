@@ -1,4 +1,4 @@
-import { LuLayoutDashboard, LuHandCoins, LuWalletMinimal, LuLogOut } from "react-icons/lu";
+import { LuLayoutDashboard, LuHandCoins, LuWalletMinimal, LuTarget, LuLogOut } from "react-icons/lu";
 
 export const SIDE_MENU_DATA = [
     {
@@ -21,6 +21,12 @@ export const SIDE_MENU_DATA = [
     },
     {
         id: "04",
+        label: "Budgets",
+        icon: LuTarget,
+        path: "/budgets",
+    },
+    {
+        id: "05",
         label: "Logout",
         icon: LuLogOut,
         path: "logout",
