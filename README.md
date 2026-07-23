@@ -176,10 +176,3 @@ Expense_tracker/
 ```
 
 ---
-
-## Known limitations
-
-- Data lives in JSON files which is fine for a project/demo but would need a real database (MongoDB, Postgres, etc.) before going anywhere near production
-- No pagination on the transaction list yet — could get slow with a lot of entries
-- No forgot-password / reset flow
-- Budget editing re-creates the entry via POST instead of a proper PUT — something to clean up later
