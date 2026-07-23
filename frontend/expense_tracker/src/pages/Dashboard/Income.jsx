@@ -1,0 +1,137 @@
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import moment from "moment";
+import { LuPlus } from "react-icons/lu";
+import DashboardLayout from "../../components/layouts/DashboardLayout";
+import { useUserAuth } from "../../hooks/useUserAuth";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
+import Modal from "../../components/Modal";
+import AddTransactionForm from "../../components/forms/AddTransactionForm";
+import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
+
+const Income = () => {
+  useUserAuth();
+
+  const [incomes, setIncomes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingIncome, setEditingIncome] = useState(null);
+
+  const fetchIncomes = async () => {
+    setLoading(true);
+    try {
+      const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_ALL, {
+        params: { type: "income" },
+      });
+      setIncomes(response.data || []);
+    } catch (error) {
+      console.error("Failed to fetch incomes:", error);
+      toast.error("Failed to load income");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchIncomes();
+  }, []);
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingIncome(null);
+  };
+
+  const handleAddIncome = async (income) => {
+    try {
+      await axiosInstance.post(API_PATHS.TRANSACTIONS.ADD, income);
+      closeModal();
+      toast.success("Income added");
+      fetchIncomes();
+    } catch (error) {
+      const message = error?.response?.data?.message || "Failed to add income";
+      toast.error(message);
+    }
+  };
+
+  const handleUpdateIncome = async (income) => {
+    try {
+      await axiosInstance.put(API_PATHS.TRANSACTIONS.UPDATE(editingIncome._id), income);
+      closeModal();
+      toast.success("Income updated");
+      fetchIncomes();
+    } catch (error) {
+      const message = error?.response?.data?.message || "Failed to update income";
+      toast.error(message);
+    }
+  };
+
+  const handleDeleteIncome = async (id) => {
+    if (!window.confirm("Delete this income entry?")) return;
+
+    try {
+      await axiosInstance.delete(API_PATHS.TRANSACTIONS.DELETE(id));
+      toast.success("Income deleted");
+      setIncomes((prev) => prev.filter((item) => item._id !== id));
+    } catch (error) {
+      toast.error("Failed to delete income");
+    }
+  };
+
+  return (
+    <DashboardLayout activeMenu="Income">
+      <div className="my-5 mx-auto">
+        <div className="card">
+          <div className="flex items-center justify-between">
+            <h5 className="text-lg font-medium">All Income</h5>
+            <button className="card-btn" onClick={() => setIsModalOpen(true)}>
+              <LuPlus className="text-base" /> Add Income
+            </button>
+          </div>
+
+          {loading && (
+            <p className="text-sm text-gray-400 mt-6">Loading...</p>
+          )}
+
+          {!loading && incomes.length === 0 && (
+            <p className="text-sm text-gray-400 mt-6">
+              No income logged yet. Click "Add Income" to log your first one.
+            </p>
+          )}
+
+          <div className="mt-6">
+            {incomes.map((item) => (
+              <TransactionInfoCard
+                key={item._id}
+                title={item.source}
+                icon={item.icon}
+                date={moment(item.date).format("Do MMM YYYY")}
+                amount={item.amount}
+                type="income"
+                onDelete={() => handleDeleteIncome(item._id)}
+                onEdit={() => {
+                  setEditingIncome(item);
+                  setIsModalOpen(true);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        title={editingIncome ? "Edit Income" : "Add Income"}
+      >
+        <AddTransactionForm
+          type="income"
+          onAddTransaction={editingIncome ? handleUpdateIncome : handleAddIncome}
+          initialValues={editingIncome}
+        />
+      </Modal>
+    </DashboardLayout>
+  );
+};
+
+export default Income;

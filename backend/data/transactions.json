@@ -1,0 +1,135 @@
+[
+  {
+    "_id": "c9caf075-2c12-406d-8a2d-630e91474150",
+    "userId": "5fe3261d-5392-4758-8a6d-4d5a68111728",
+    "type": "income",
+    "amount": 5600,
+    "date": "2025-02-01",
+    "source": "Salary",
+    "icon": null,
+    "createdAt": "2026-07-20T11:43:10.524Z"
+  },
+  {
+    "_id": "20444d4d-e2db-49df-8491-335ec1050fd0",
+    "userId": "5fe3261d-5392-4758-8a6d-4d5a68111728",
+    "type": "expense",
+    "amount": 300,
+    "date": "2025-02-01",
+    "category": "Rent",
+    "icon": null,
+    "createdAt": "2026-07-20T11:43:49.510Z"
+  },
+  {
+    "_id": "0e50d7c0-0618-4e3b-b9ad-c234252cc8ec",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 1000,
+    "date": "2026-07-23",
+    "category": "Groceries",
+    "icon": "🥩",
+    "createdAt": "2026-07-22T21:08:54.407Z",
+    "updatedAt": "2026-07-22T21:09:17.226Z"
+  },
+  {
+    "_id": "90ce7468-695c-459e-b01a-21138897d8b8",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 100,
+    "date": "2026-07-17",
+    "category": "stationary",
+    "icon": "😆",
+    "createdAt": "2026-07-22T21:10:01.446Z",
+    "updatedAt": "2026-07-22T21:10:10.791Z"
+  },
+  {
+    "_id": "96243b32-3c85-42e3-833d-94d787e93486",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-07-03",
+    "source": "salary",
+    "icon": "🤑",
+    "createdAt": "2026-07-22T21:10:27.551Z",
+    "updatedAt": "2026-07-22T21:15:43.073Z"
+  },
+  {
+    "_id": "554ea392-36a6-4fef-9065-bab1cfa4c69b",
+    "userId": "b43abef0-3860-46ad-b1f7-611cb2f5c7ee",
+    "type": "expense",
+    "amount": 500,
+    "date": "2026-07-23",
+    "category": "Food",
+    "icon": "🍞",
+    "createdAt": "2026-07-22T21:21:05.911Z"
+  },
+  {
+    "_id": "5b61b8da-b912-40fa-8ae4-548548b1c221",
+    "userId": "b43abef0-3860-46ad-b1f7-611cb2f5c7ee",
+    "type": "expense",
+    "amount": 500,
+    "date": "2026-07-23",
+    "category": "electronic equipment",
+    "icon": null,
+    "createdAt": "2026-07-22T21:21:23.915Z"
+  },
+  {
+    "_id": "6dcb76ce-9190-4798-a931-463131923f2b",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 600,
+    "date": "2026-06-10",
+    "category": "toys",
+    "icon": null,
+    "createdAt": "2026-07-23T07:23:10.356Z"
+  },
+  {
+    "_id": "d46f1aed-6bf4-47cd-bc51-83ef614c9e43",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 450,
+    "date": "2026-04-14",
+    "category": "blackboard",
+    "icon": null,
+    "createdAt": "2026-07-23T07:23:30.501Z"
+  },
+  {
+    "_id": "d6a4dcfe-a8c7-4f65-a0d3-558d4a84cdfd",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "expense",
+    "amount": 50000,
+    "date": "2026-06-11",
+    "category": "school fees",
+    "icon": null,
+    "createdAt": "2026-07-23T07:24:02.682Z"
+  },
+  {
+    "_id": "aba14c0e-b2fc-4fbc-b928-66dee85b0fb6",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-06-01",
+    "source": "salary",
+    "icon": null,
+    "createdAt": "2026-07-23T07:24:47.061Z"
+  },
+  {
+    "_id": "2ae67a46-57a9-4167-8f93-9658a96c0fb0",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-05-01",
+    "source": "salary",
+    "icon": null,
+    "createdAt": "2026-07-23T07:25:01.470Z"
+  },
+  {
+    "_id": "a55968c9-2c00-4d90-ab90-42b52d0b2a94",
+    "userId": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "type": "income",
+    "amount": 12000,
+    "date": "2026-08-01",
+    "source": "salary",
+    "icon": null,
+    "createdAt": "2026-07-23T07:25:31.897Z"
+  }
+]

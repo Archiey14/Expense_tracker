@@ -1,0 +1,34 @@
+[
+  {
+    "id": "5fe3261d-5392-4758-8a6d-4d5a68111728",
+    "fullName": "John Doe",
+    "email": "john@example.com",
+    "password": "$2b$10$cJ6jOXlHsq.MG5/n6jAi9O.CtbUN8bAYZ6koVssWNL29oExiF3cEe",
+    "profileImageUrl": null,
+    "createdAt": "2026-07-20T07:30:38.928Z"
+  },
+  {
+    "id": "9d8ac6b9-e9d1-4ad6-80bd-08bcdfa386d1",
+    "fullName": "Archie Yadav",
+    "email": "archiey1404@gmail.com",
+    "password": "$2b$10$9oA9yQru/uztXsBqGS6Exu0En.4qkrm46y3CbfihfcCCdQinR9UH.",
+    "profileImageUrl": null,
+    "createdAt": "2026-07-20T11:04:15.500Z"
+  },
+  {
+    "id": "6a9e2b0c-5914-4e41-9b00-25897dda4a3b",
+    "fullName": "Myra",
+    "email": "myra@gmail.com",
+    "password": "$2b$10$/13AUcw/XsAb774Q9f0c7OWa89zpi.W1XAM6Xh73LW/MYLM6ItQHe",
+    "profileImageUrl": "/uploads/1784545554361-7C876E52-6EDB-4765-9FF0-0C3B0260F44E.png",
+    "createdAt": "2026-07-20T11:05:54.449Z"
+  },
+  {
+    "id": "b43abef0-3860-46ad-b1f7-611cb2f5c7ee",
+    "fullName": "Arshiya",
+    "email": "arshiya@gmail.com",
+    "password": "$2b$10$mA3/TBIzWzwdeBGkacFkEO8iQcTURzznurw7RyclFUTaXOP5xVqAG",
+    "profileImageUrl": null,
+    "createdAt": "2026-07-22T21:20:20.197Z"
+  }
+]
