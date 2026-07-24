@@ -1,21 +1,26 @@
 const fs = require('fs');
 const path = require('path');
 
-const USERS_FILE = path.join(__dirname, '../data/users.json');
+// absolute paths so this works regardless of where the process is started from
+const USERS_FILE        = path.join(__dirname, '../data/users.json');
 const TRANSACTIONS_FILE = path.join(__dirname, '../data/transactions.json');
-const BUDGETS_FILE = path.join(__dirname, '../data/budgets.json');
+const BUDGETS_FILE      = path.join(__dirname, '../data/budgets.json');
+
+// --- users ---
 
 const readUsers = () => {
   try {
     return JSON.parse(fs.readFileSync(USERS_FILE, 'utf-8') || '[]');
   } catch {
-    return [];
+    return []; // file missing or empty on first run
   }
 };
 
 const writeUsers = (users) => {
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
 };
+
+// --- transactions ---
 
 const readTransactions = () => {
   try {
@@ -28,6 +33,8 @@ const readTransactions = () => {
 const writeTransactions = (transactions) => {
   fs.writeFileSync(TRANSACTIONS_FILE, JSON.stringify(transactions, null, 2), 'utf-8');
 };
+
+// --- budgets ---
 
 const readBudgets = () => {
   try {

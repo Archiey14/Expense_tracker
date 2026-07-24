@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
+// middleware that sits in front of any protected route
+// pulls the token out of the Authorization header, verifies it,
+// and attaches req.userId so the controller knows who's asking
 const protect = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -10,12 +13,13 @@ const protect = (req, res, next) => {
       return res.status(401).json({ message: 'Not authorized, no token' });
     }
 
-    const token = authHeader.split(' ')[1]; // "Bearer <token>" -> take the token part
+    // "Bearer <token>" — we only want the token part
+    const token = authHeader.split(' ')[1];
 
-    const decoded = jwt.verify(token, JWT_SECRET); // throws if invalid/expired
-    req.userId = decoded.id; // attach user id to the request for later use
+    const decoded = jwt.verify(token, JWT_SECRET); // throws if expired or tampered
+    req.userId = decoded.id;
 
-    next(); // token is valid, move on to the actual route handler
+    next();
   } catch (err) {
     return res.status(401).json({ message: 'Not authorized, token failed' });
   }

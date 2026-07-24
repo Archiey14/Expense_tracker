@@ -1,5 +1,5 @@
 const express = require('express');
-const router = express.Router();
+const router  = express.Router();
 const protect = require('../middleware/authMiddleware');
 const {
   addTransaction,
@@ -10,12 +10,15 @@ const {
   getCategories,
 } = require('../controllers/transactionController');
 
-router.post('/', protect, addTransaction);
-router.get('/', protect, getTransactions);
-// Placed before any /:id-style routes so "categories" is never mistaken for an id
+router.post('/',   protect, addTransaction);
+router.get('/',    protect, getTransactions);
+
+// /categories must come before /:id so Express doesn't treat the word
+// "categories" as a transaction id
 router.get('/categories', protect, getCategories);
-router.put('/:id', protect, updateTransaction);
+router.get('/dashboard',  protect, getDashboardData);
+
+router.put('/:id',    protect, updateTransaction);
 router.delete('/:id', protect, deleteTransaction);
-router.get('/dashboard', protect, getDashboardData);
 
 module.exports = router;

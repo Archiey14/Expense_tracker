@@ -10,12 +10,14 @@ import Expense from './pages/Dashboard/Expense';
 import Budgets from './pages/Dashboard/Budgets';
 import AllTransactions from './pages/Dashboard/AllTransactions';
 
+// Redirect / to dashboard if logged in, otherwise to login
 const Root = () => {
   const isAuthenticated = !!localStorage.getItem("token");
   return isAuthenticated ? <Navigate to="/dashboard" /> : <Navigate to="/login" />;
 };
 
 const App = () => (
+  // UserProvider wraps everything so any page can access the logged-in user
   <UserProvider>
     <Router>
       <Routes>
@@ -29,6 +31,8 @@ const App = () => (
         <Route path='/transactions' element={<AllTransactions />} />
       </Routes>
     </Router>
+
+    {/* Global toast config — small font, centred at the top */}
     <Toaster
       position="top-center"
       toastOptions={{ style: { fontSize: '13px' } }}

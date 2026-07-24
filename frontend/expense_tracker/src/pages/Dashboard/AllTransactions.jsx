@@ -10,6 +10,8 @@ import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
 import TransactionFilters from "../../components/forms/TransactionFilters";
 
+import { exportToCSV } from "../../utils/helper";
+
 // Shows every transaction — income AND expense together, newest first —
 // since neither the Income nor Expense page on its own represents the
 // "Recent Transactions" list or the "All Transactions" chart on the
@@ -104,6 +106,7 @@ const AllTransactions = () => {
             year={year}
             onYearChange={setYear}
             searchPlaceholder="Search by category or source"
+            onExport={() => exportToCSV(transactions, "all-transactions.csv")}
           />
 
           {loading && <p className="text-sm text-gray-400 mt-6">Loading...</p>}

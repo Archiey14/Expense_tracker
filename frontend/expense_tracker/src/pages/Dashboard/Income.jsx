@@ -11,6 +11,8 @@ import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
 import TransactionFilters from "../../components/forms/TransactionFilters";
 
+import { exportToCSV } from "../../utils/helper";
+
 const Income = () => {
   useUserAuth();
 
@@ -111,6 +113,7 @@ const Income = () => {
             year={year}
             onYearChange={setYear}
             searchPlaceholder="Search by source"
+            onExport={() => exportToCSV(incomes, "income.csv")}
           />
 
           {loading && (

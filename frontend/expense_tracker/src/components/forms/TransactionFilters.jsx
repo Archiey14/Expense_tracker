@@ -1,14 +1,11 @@
 import React from "react";
-import { LuSearch } from "react-icons/lu";
+import { LuSearch, LuDownload } from "react-icons/lu";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
 
-// Reusable search + month/year filter bar for transaction list pages
-// (Income, Expense, All Transactions). Fully controlled — the parent page
-// owns the state and decides how/when to refetch.
 const TransactionFilters = ({
   search,
   onSearchChange,
@@ -16,6 +13,7 @@ const TransactionFilters = ({
   onMonthChange,
   year,
   onYearChange,
+  onExport,
   searchPlaceholder = "Search by name",
 }) => {
   const hasActiveFilters = search || month || year;
@@ -28,6 +26,8 @@ const TransactionFilters = ({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
+
+      {/* Search */}
       <div className="flex items-center flex-1 border border-gray-200 rounded-xl px-3.5 py-2.5 bg-gray-50 focus-within:border-violet-400 focus-within:bg-white transition-all">
         <LuSearch className="text-gray-400 mr-2 shrink-0" size={16} />
         <input
@@ -39,6 +39,7 @@ const TransactionFilters = ({
         />
       </div>
 
+      {/* Month */}
       <select
         value={month}
         onChange={(e) => onMonthChange(e.target.value)}
@@ -46,12 +47,11 @@ const TransactionFilters = ({
       >
         <option value="">All Months</option>
         {MONTHS.map((m, i) => (
-          <option key={m} value={i + 1}>
-            {m}
-          </option>
+          <option key={m} value={i + 1}>{m}</option>
         ))}
       </select>
 
+      {/* Year */}
       <input
         type="number"
         value={year}
@@ -69,6 +69,19 @@ const TransactionFilters = ({
           Clear filters
         </button>
       )}
+
+      {/* Export CSV */}
+      {onExport && (
+        <button
+          type="button"
+          onClick={onExport}
+          className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-violet-200 bg-violet-50 text-violet-700 text-sm font-medium hover:bg-violet-100 transition-colors whitespace-nowrap"
+        >
+          <LuDownload size={15} />
+          Export CSV
+        </button>
+      )}
+
     </div>
   );
 };

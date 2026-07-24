@@ -32,8 +32,14 @@ At its core it's pretty straightforward — you log in, add your income and expe
 **Income** — filterable list with month selector
 ![Income](docs/screenshots/income.png)
 
+**Expense** — filterable list with month selector
+![Expense](docs/screenshots/expense.png)
+
 **All Transactions** — everything in one place, searchable
 ![Transactions](docs/screenshots/transactions.png)
+
+**CSV Export** — download the current filtered view as a CSV
+![CSV Export](docs/screenshots/csv.png)
 
 ---
 
