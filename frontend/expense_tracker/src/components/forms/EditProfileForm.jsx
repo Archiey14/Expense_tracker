@@ -1,11 +1,14 @@
 import React, { useState } from "react";
 import Input from "../inputs/Input";
 import ProfilePhotoSelector from "../inputs/ProfilePhotoSelector";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS, BASE_URL } from "../../utils/apiPaths";
+import { updateProfile } from "../../services/authService";
+import { BASE_URL } from "../../utils/apiPaths";
 
 /**
  * Form inside the Edit Profile modal.
+ * Lets the user update their name, email, and profile photo.
+ * On success, calls onSave with the updated user object so the
+ * sidebar can update immediately without a page reload.
  * @param {Object}   props.user     - Current user object from context
  * @param {Function} props.onSave   - Called with updated user after a successful save
  * @param {Function} props.onCancel - Closes the modal without saving
@@ -13,43 +16,43 @@ import { API_PATHS, BASE_URL } from "../../utils/apiPaths";
 const EditProfileForm = ({ user, onSave, onCancel }) => {
   const [fullName, setFullName] = useState(user?.fullName || "");
   const [email, setEmail]       = useState(user?.email    || "");
-  const [image, setImage]       = useState(null); // new File | null
+  const [image, setImage]       = useState(null); // new File picked by the user, or null
   const [error, setError]       = useState("");
   const [saving, setSaving]     = useState(false);
 
+  /**
+   * Submits the updated profile to the API.
+   * @param {Event} e - Form submit event
+   */
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault()
+
     if (!fullName.trim()) {
-      setError("Name cannot be empty");
-      return;
+      setError("Name cannot be empty")
+      return
     }
 
-    setSaving(true);
-    setError("");
+    setSaving(true)
+    setError("")
 
     try {
-      const formData = new FormData();
-      formData.append("fullName", fullName.trim());
-      formData.append("email", email.trim());
-      if (image) formData.append("profilePic", image);
+      const formData = new FormData()
+      formData.append("fullName", fullName.trim())
+      formData.append("email", email.trim())
+      if (image) formData.append("profilePic", image)
 
-      const response = await axiosInstance.put(
-        API_PATHS.AUTH.UPDATE_PROFILE,
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-
-      onSave(response.data);
+      const updatedUser = await updateProfile(formData)
+      onSave(updatedUser)
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to update profile");
+      setError(err?.response?.data?.message || "Failed to update profile")
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   return (
     <form onSubmit={handleSubmit}>
-      {/* Photo picker — shows existing server photo as the starting state */}
+      {/* Pre-fill the picker with the current server photo */}
       <ProfilePhotoSelector
         image={image}
         setImage={setImage}
@@ -94,7 +97,7 @@ const EditProfileForm = ({ user, onSave, onCancel }) => {
         </button>
       </div>
     </form>
-  );
-};
+  )
+}
 
-export default EditProfileForm;
+export default EditProfileForm

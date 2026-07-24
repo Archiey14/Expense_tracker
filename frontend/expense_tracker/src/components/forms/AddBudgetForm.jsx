@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from "react";
 import Input from "../inputs/Input";
 import TagInput from "../inputs/TagInput";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
+import { getCategories } from "../../services/transactionService";
 
-// initialValues (optional): { category, limit, icon } — pass to edit an existing budget
+/**
+ * Form inside the Set/Edit Budget modal.
+ * Lets the user pick a category (with suggestions drawn from past expenses),
+ * set a monthly limit, and save the budget.
+ * @param {Function} props.onSave          - Called with the budget payload on submit
+ * @param {Object}   [props.initialValues] - Pre-fills the form when editing an existing budget:
+ *   { _id, category, limit, icon }
+ */
 const AddBudgetForm = ({ onSave, initialValues }) => {
   const isEditing = Boolean(initialValues);
 
@@ -14,15 +20,18 @@ const AddBudgetForm = ({ onSave, initialValues }) => {
   const [error, setError] = useState("");
   const [categoryOptions, setCategoryOptions] = useState([]);
 
-  // Suggest categories from past expenses so budgets line up with tags the
-  // user is already using instead of introducing yet another spelling of "Food"
+  /**
+   * Loads previously used expense categories to suggest as tags, so budgets
+   * line up with categories the user is already using instead of introducing
+   * yet another spelling of "Food". Skipped while editing an existing budget.
+   */
   useEffect(() => {
     if (isEditing) return; // no point suggesting once they're editing an existing one
 
     const fetchOptions = async () => {
       try {
-        const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_CATEGORIES("expense"));
-        setCategoryOptions(response.data || []);
+        const data = await getCategories("expense");
+        setCategoryOptions(data);
       } catch (error) {
         console.error("Failed to load expense categories:", error);
       }
@@ -30,13 +39,21 @@ const AddBudgetForm = ({ onSave, initialValues }) => {
     fetchOptions();
   }, [isEditing]);
 
-  // Typing a fresh category name shouldn't keep a previously picked tag's
-  // icon attached — only an explicit selection from the dropdown should set it.
+  /**
+   * Updates the category field. Typing a fresh category name shouldn't keep
+   * a previously picked tag's icon attached — only an explicit selection
+   * from the dropdown should set it.
+   * @param {string} val - New category text
+   */
   const handleCategoryChange = (val) => {
     setCategory(val);
     setIcon(null);
   };
 
+  /**
+   * Validates the form and calls onSave with the final budget payload.
+   * @param {Event} e - Form submit event
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
 

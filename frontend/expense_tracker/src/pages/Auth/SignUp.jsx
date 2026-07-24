@@ -4,8 +4,7 @@ import AuthLayout from '../../components/layouts/AuthLayout'
 import Input from '../../components/inputs/Input'
 import ProfilePhotoSelector from '../../components/inputs/ProfilePhotoSelector'
 import { validateEmail, validatePassword } from '../../utils/helper'
-import axiosInstance from '../../utils/axiosInstance'
-import { API_PATHS } from '../../utils/apiPaths'
+import { signup } from '../../services/authService'
 
 const SignUp = () => {
   const [profilePic, setProfilePic] = useState(null)
@@ -16,6 +15,12 @@ const SignUp = () => {
 
   const navigate = useNavigate()
 
+  /**
+   * Handles signup form submission — validates all fields, builds FormData
+   * for the multipart request, calls the auth service, stores the token,
+   * then redirects to the dashboard.
+   * @param {Event} e - Form submit event
+   */
   const handleSignUp = async (e) => {
     e.preventDefault()
 
@@ -41,10 +46,7 @@ const SignUp = () => {
       formData.append("password", password)
       if (profilePic) formData.append("profilePic", profilePic)
 
-      const { data } = await axiosInstance.post(API_PATHS.AUTH.SIGNUP, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      })
-
+      const data = await signup(formData)
       localStorage.setItem("token", data.token)
       navigate("/dashboard")
     } catch (err) {
@@ -56,9 +58,7 @@ const SignUp = () => {
     <AuthLayout>
       <div className="w-full max-w-md">
         <h3 className='text-2xl font-bold text-gray-900'>Create an account</h3>
-        <p className='text-sm text-gray-400 mt-1.5 mb-8'>
-          Start tracking your finances today
-        </p>
+        <p className='text-sm text-gray-400 mt-1.5 mb-8'>Start tracking your finances today</p>
 
         <form onSubmit={handleSignUp} className='space-y-5'>
           <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
@@ -89,9 +89,7 @@ const SignUp = () => {
 
           {error && <p className='text-red-500 text-xs'>{error}</p>}
 
-          <button type='submit' className='btn-primary'>
-            Create account
-          </button>
+          <button type='submit' className='btn-primary'>Create account</button>
 
           <p className='text-sm text-gray-400 text-center'>
             Already have an account?{" "}

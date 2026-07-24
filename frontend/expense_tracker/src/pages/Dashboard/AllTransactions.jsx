@@ -3,43 +3,35 @@ import toast from "react-hot-toast";
 import moment from "moment";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
 import Modal from "../../components/Modal";
 import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
 import TransactionFilters from "../../components/forms/TransactionFilters";
-
+import { getTransactions, updateTransaction, deleteTransaction } from "../../services/transactionService";
 import { exportToCSV } from "../../utils/helper";
 
-// Shows every transaction — income AND expense together, newest first —
-// since neither the Income nor Expense page on its own represents the
-// "Recent Transactions" list or the "All Transactions" chart on the
-// dashboard, both of which mix both types.
+// shows income AND expense together — neither page alone gives the full picture
 const AllTransactions = () => {
   useUserAuth();
 
-  const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [transactions, setTransactions]       = useState([]);
+  const [loading, setLoading]                 = useState(false);
+  const [isModalOpen, setIsModalOpen]         = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
 
   const [search, setSearch] = useState("");
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
+  const [month, setMonth]   = useState("");
+  const [year, setYear]     = useState("");
 
+  /**
+   * Fetches all transactions (income + expense) applying any active filters.
+   */
   const fetchTransactions = async () => {
     setLoading(true);
     try {
-      // No `type` param -> backend returns both income and expense
-      const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_ALL, {
-        params: {
-          ...(month && { month }),
-          ...(year && { year }),
-          ...(search.trim() && { search: search.trim() }),
-        },
-      });
-      setTransactions(response.data || []);
+      // no type filter = backend returns both income and expense
+      const data = await getTransactions({ month, year, search });
+      setTransactions(data);
     } catch (error) {
       console.error("Failed to fetch transactions:", error);
       toast.error("Failed to load transactions");
@@ -48,41 +40,42 @@ const AllTransactions = () => {
     }
   };
 
+  // debounce so typing doesn't fire a request on every keystroke
   useEffect(() => {
-    // Debounce so typing in the search box doesn't fire a request per keystroke;
-    // month/year changes ride the same short delay for simplicity.
-    const timeout = setTimeout(() => {
-      fetchTransactions();
-    }, 300);
+    const timeout = setTimeout(() => fetchTransactions(), 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, year, search]);
 
+  /** Resets modal state */
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingTransaction(null);
   };
 
+  /**
+   * Saves edits to an existing transaction.
+   * @param {Object} transaction - Updated transaction payload
+   */
   const handleUpdateTransaction = async (transaction) => {
     try {
-      await axiosInstance.put(
-        API_PATHS.TRANSACTIONS.UPDATE(editingTransaction._id),
-        transaction
-      );
+      await updateTransaction(editingTransaction._id, transaction);
       closeModal();
       toast.success("Transaction updated");
       fetchTransactions();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to update transaction";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to update transaction");
     }
   };
 
+  /**
+   * Deletes a transaction after user confirmation.
+   * @param {string} id - The transaction's _id
+   */
   const handleDeleteTransaction = async (id) => {
     if (!window.confirm("Delete this transaction?")) return;
-
     try {
-      await axiosInstance.delete(API_PATHS.TRANSACTIONS.DELETE(id));
+      await deleteTransaction(id);
       toast.success("Transaction deleted");
       setTransactions((prev) => prev.filter((item) => item._id !== id));
     } catch (error) {
@@ -112,9 +105,7 @@ const AllTransactions = () => {
           {loading && <p className="text-sm text-gray-400 mt-6">Loading...</p>}
 
           {!loading && transactions.length === 0 && (
-            <p className="text-sm text-gray-400 mt-6">
-              No transactions match these filters.
-            </p>
+            <p className="text-sm text-gray-400 mt-6">No transactions match these filters.</p>
           )}
 
           <div className="mt-6">
@@ -127,21 +118,14 @@ const AllTransactions = () => {
                 amount={item.amount}
                 type={item.type}
                 onDelete={() => handleDeleteTransaction(item._id)}
-                onEdit={() => {
-                  setEditingTransaction(item);
-                  setIsModalOpen(true);
-                }}
+                onEdit={() => { setEditingTransaction(item); setIsModalOpen(true); }}
               />
             ))}
           </div>
         </div>
       </div>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        title="Edit Transaction"
-      >
+      <Modal isOpen={isModalOpen} onClose={closeModal} title="Edit Transaction">
         {editingTransaction && (
           <AddTransactionForm
             type={editingTransaction.type}

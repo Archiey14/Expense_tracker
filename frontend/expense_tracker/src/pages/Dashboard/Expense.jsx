@@ -4,39 +4,33 @@ import moment from "moment";
 import { LuPlus } from "react-icons/lu";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
 import Modal from "../../components/Modal";
 import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
 import TransactionFilters from "../../components/forms/TransactionFilters";
-
+import { getTransactions, addTransaction, updateTransaction, deleteTransaction } from "../../services/transactionService";
 import { exportToCSV } from "../../utils/helper";
 
 const Expense = () => {
   useUserAuth();
 
-  const [expenses, setExpenses] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [expenses, setExpenses]           = useState([]);
+  const [loading, setLoading]             = useState(false);
+  const [isModalOpen, setIsModalOpen]     = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
 
   const [search, setSearch] = useState("");
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
+  const [month, setMonth]   = useState("");
+  const [year, setYear]     = useState("");
 
+  /**
+   * Fetches expense transactions from the service, applying any active filters.
+   */
   const fetchExpenses = async () => {
     setLoading(true);
     try {
-      const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_ALL, {
-        params: {
-          type: "expense",
-          ...(month && { month }),
-          ...(year && { year }),
-          ...(search.trim() && { search: search.trim() }),
-        },
-      });
-      setExpenses(response.data || []);
+      const data = await getTransactions({ type: "expense", month, year, search });
+      setExpenses(data);
     } catch (error) {
       console.error("Failed to fetch expenses:", error);
       toast.error("Failed to load expenses");
@@ -45,48 +39,57 @@ const Expense = () => {
     }
   };
 
+  // debounce so we don't fire a request on every keystroke
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      fetchExpenses();
-    }, 300);
+    const timeout = setTimeout(() => fetchExpenses(), 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, year, search]);
 
+  /** Resets modal state */
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingExpense(null);
   };
 
+  /**
+   * Adds a new expense entry and refreshes the list.
+   * @param {Object} expense - Expense payload from AddTransactionForm
+   */
   const handleAddExpense = async (expense) => {
     try {
-      await axiosInstance.post(API_PATHS.TRANSACTIONS.ADD, expense);
+      await addTransaction(expense);
       closeModal();
       toast.success("Expense added");
       fetchExpenses();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to add expense";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to add expense");
     }
   };
 
+  /**
+   * Saves edits to an existing expense entry.
+   * @param {Object} expense - Updated expense payload
+   */
   const handleUpdateExpense = async (expense) => {
     try {
-      await axiosInstance.put(API_PATHS.TRANSACTIONS.UPDATE(editingExpense._id), expense);
+      await updateTransaction(editingExpense._id, expense);
       closeModal();
       toast.success("Expense updated");
       fetchExpenses();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to update expense";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to update expense");
     }
   };
 
+  /**
+   * Deletes an expense entry after user confirmation.
+   * @param {string} id - The expense transaction's _id
+   */
   const handleDeleteExpense = async (id) => {
     if (!window.confirm("Delete this expense?")) return;
-
     try {
-      await axiosInstance.delete(API_PATHS.TRANSACTIONS.DELETE(id));
+      await deleteTransaction(id);
       toast.success("Expense deleted");
       setExpenses((prev) => prev.filter((item) => item._id !== id));
     } catch (error) {
@@ -116,14 +119,10 @@ const Expense = () => {
             onExport={() => exportToCSV(expenses, "expenses.csv")}
           />
 
-          {loading && (
-            <p className="text-sm text-gray-400 mt-6">Loading...</p>
-          )}
+          {loading && <p className="text-sm text-gray-400 mt-6">Loading...</p>}
 
           {!loading && expenses.length === 0 && (
-            <p className="text-sm text-gray-400 mt-6">
-              No expenses match these filters.
-            </p>
+            <p className="text-sm text-gray-400 mt-6">No expenses match these filters.</p>
           )}
 
           <div className="mt-6">
@@ -136,10 +135,7 @@ const Expense = () => {
                 amount={item.amount}
                 type="expense"
                 onDelete={() => handleDeleteExpense(item._id)}
-                onEdit={() => {
-                  setEditingExpense(item);
-                  setIsModalOpen(true);
-                }}
+                onEdit={() => { setEditingExpense(item); setIsModalOpen(true); }}
               />
             ))}
           </div>

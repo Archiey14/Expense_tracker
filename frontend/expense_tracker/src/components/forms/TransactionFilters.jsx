@@ -6,6 +6,18 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+/**
+ * Search/month/year filter bar shared by the Income, Expense, and All
+ * Transactions pages, plus an optional CSV export button.
+ * @param {string}   props.search              - Current search text
+ * @param {Function} props.onSearchChange      - Called with the new search text on change
+ * @param {string|number} props.month          - Current month filter (1-12, or "" for all)
+ * @param {Function} props.onMonthChange       - Called with the new month value on change
+ * @param {string|number} props.year           - Current year filter, or "" for all
+ * @param {Function} props.onYearChange        - Called with the new year value on change
+ * @param {Function} [props.onExport]          - If provided, shows an "Export CSV" button that calls this on click
+ * @param {string}   [props.searchPlaceholder] - Placeholder text for the search input
+ */
 const TransactionFilters = ({
   search,
   onSearchChange,
@@ -18,6 +30,7 @@ const TransactionFilters = ({
 }) => {
   const hasActiveFilters = search || month || year;
 
+  /** Clears all active filters back to their defaults. */
   const clearFilters = () => {
     onSearchChange("");
     onMonthChange("");

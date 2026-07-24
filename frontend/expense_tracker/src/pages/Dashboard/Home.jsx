@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { IoMdCard } from "react-icons/io";
+import { LuHandCoins, LuWalletMinimal, LuArrowRight } from "react-icons/lu";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
-import { useNavigate } from "react-router-dom";
-import { API_PATHS } from "../../utils/apiPaths";
-import axiosInstance from "../../utils/axiosInstance";
 import InfoCard from "../../components/layouts/InfoCard";
-import { IoMdCard } from "react-icons/io";
-import { LuHandCoins, LuWalletMinimal,LuArrowRight } from "react-icons/lu";
-import { addThousandsSeparator } from "../../utils/helper";
 import RecentTransactions from "./RecentTransactions";
 import TransactionChart from "../../components/cards/TransactionChart";
 import BudgetProgressCard from "../../components/cards/BudgetProgressCard";
 import SavingsPieChart from "../../components/cards/SavingsPieChart";
-import { API_PATHS as PATHS } from "../../utils/apiPaths";
+import { getDashboardData } from "../../services/transactionService";
+import { getBudgets } from "../../services/budgetService";
+import { addThousandsSeparator } from "../../utils/helper";
 
 const Home = () => {
   useUserAuth();
@@ -20,34 +20,39 @@ const Home = () => {
   const navigate = useNavigate();
 
   const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [budgets, setBudgets] = useState([]);
-  // See Budgets.jsx for why this guard exists: StrictMode double-invokes
-  // effects in dev, and fetchBudgets fires a toast as a side effect.
+  const [loading, setLoading]             = useState(false);
+  const [budgets, setBudgets]             = useState([]);
+
+  // StrictMode double-invokes effects in dev — this guard ensures we only
+  // fetch once per real mount so we don't fire duplicate API calls
   const didInitialFetch = useRef(false);
 
+  /**
+   * Loads summary data for the dashboard (totals, chart, recent transactions).
+   */
   const fetchDashboardData = async () => {
     if (loading) return;
     setLoading(true);
     try {
-      const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_DASHBOARD);
-      if (response.data) {
-        setDashboardData(response.data);
-      }
+      const data = await getDashboardData();
+      if (data) setDashboardData(data);
     } catch (error) {
-      console.log("Something went wrong. Please try again.", error);
+      console.error("Failed to load dashboard data:", error);
+      toast.error("Failed to load dashboard");
     } finally {
       setLoading(false);
     }
   };
 
+  /**
+   * Loads the user's budgets for the preview section below the chart.
+   */
   const fetchBudgets = async () => {
     try {
-      const response = await axiosInstance.get(PATHS.BUDGETS.GET_ALL);
-      const data = response.data || [];
+      const data = await getBudgets();
       setBudgets(data);
     } catch (error) {
-      console.log("Failed to load budgets", error);
+      console.error("Failed to load budgets:", error);
     }
   };
 
@@ -84,20 +89,19 @@ const Home = () => {
           />
         </div>
 
-        {/* Chart + Recent Transactions */}
+        {/* Chart + Recent Transactions side by side */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           <RecentTransactions
             transactions={dashboardData?.recentTransactions}
             onSeeMore={() => navigate("/transactions")}
           />
-
           <TransactionChart
             data={dashboardData?.monthlyData}
             onViewMore={() => navigate("/transactions")}
           />
         </div>
 
-        {/* Only show this card once the user has actually set a budget */}
+        {/* Budget preview — only shown once at least one budget exists */}
         {budgets.length > 0 && (
           <div className="card mt-6">
             <div className="flex items-center justify-between">
@@ -106,16 +110,20 @@ const Home = () => {
                 View All <LuArrowRight className="text-base" />
               </button>
             </div>
-
             <div className="mt-6 flex flex-col gap-3">
               {budgets.slice(0, 3).map((budget) => (
-                <BudgetProgressCard key={budget._id} budget={budget} onEdit={() => navigate("/budgets")} onDelete={() => navigate("/budgets")} />
+                <BudgetProgressCard
+                  key={budget._id}
+                  budget={budget}
+                  onEdit={() => navigate("/budgets")}
+                  onDelete={() => navigate("/budgets")}
+                />
               ))}
             </div>
           </div>
         )}
 
-        {/* Savings pie chart — shows which month had the most savings */}
+        {/* Savings pie chart — only shown when monthly data is available */}
         {dashboardData?.monthlyData?.length > 0 && (
           <div className="mt-6">
             <SavingsPieChart data={dashboardData.monthlyData} />

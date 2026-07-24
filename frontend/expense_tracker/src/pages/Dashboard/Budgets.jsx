@@ -3,30 +3,31 @@ import toast from "react-hot-toast";
 import { LuPlus, LuTarget } from "react-icons/lu";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
 import Modal from "../../components/Modal";
 import AddBudgetForm from "../../components/forms/AddBudgetForm";
 import BudgetProgressCard from "../../components/cards/BudgetProgressCard";
+import { getBudgets, saveBudget, deleteBudget } from "../../services/budgetService";
 import { notifyOverBudgets } from "../../utils/helper";
 
 const Budgets = () => {
   useUserAuth();
 
-  const [budgets, setBudgets] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [budgets, setBudgets]         = useState([]);
+  const [loading, setLoading]         = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
-  // StrictMode intentionally mounts effects twice in dev to catch
-  // non-idempotent ones — this guard makes sure the initial fetch (and its
-  // toast side effect) only actually runs once per real mount.
+
+  // StrictMode double-invokes effects in dev — guard ensures the initial
+  // fetch (and its toast side-effect) only runs once per real mount
   const didInitialFetch = useRef(false);
 
+  /**
+   * Loads all budgets and fires over-budget toasts for any that are exceeded.
+   */
   const fetchBudgets = async () => {
     setLoading(true);
     try {
-      const response = await axiosInstance.get(API_PATHS.BUDGETS.GET_ALL);
-      const data = response.data || [];
+      const data = await getBudgets();
       setBudgets(data);
       notifyOverBudgets(data, toast);
     } catch (error) {
@@ -43,28 +44,35 @@ const Budgets = () => {
     fetchBudgets();
   }, []);
 
+  /** Resets modal state */
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingBudget(null);
   };
 
+  /**
+   * Creates or updates a budget then refreshes the list.
+   * @param {Object} budget - Budget payload from AddBudgetForm
+   */
   const handleSaveBudget = async (budget) => {
     try {
-      await axiosInstance.post(API_PATHS.BUDGETS.ADD, budget);
+      await saveBudget(budget);
       closeModal();
       toast.success(editingBudget ? "Budget updated" : "Budget set");
       fetchBudgets();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to save budget";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to save budget");
     }
   };
 
+  /**
+   * Deletes a budget after user confirmation.
+   * @param {string} id - The budget's _id
+   */
   const handleDeleteBudget = async (id) => {
     if (!window.confirm("Remove this budget?")) return;
-
     try {
-      await axiosInstance.delete(API_PATHS.BUDGETS.DELETE(id));
+      await deleteBudget(id);
       toast.success("Budget removed");
       setBudgets((prev) => prev.filter((b) => b._id !== id));
     } catch (error) {
@@ -108,10 +116,7 @@ const Budgets = () => {
               <BudgetProgressCard
                 key={budget._id}
                 budget={budget}
-                onEdit={() => {
-                  setEditingBudget(budget);
-                  setIsModalOpen(true);
-                }}
+                onEdit={() => { setEditingBudget(budget); setIsModalOpen(true); }}
                 onDelete={() => handleDeleteBudget(budget._id)}
               />
             ))}

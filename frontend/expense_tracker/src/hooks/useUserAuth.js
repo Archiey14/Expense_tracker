@@ -1,11 +1,14 @@
 import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
-import axiosInstance from "../utils/axiosInstance";
-import { API_PATHS } from "../utils/apiPaths";
+import { getProfile } from "../services/authService";
 
-// drop this hook at the top of any dashboard page to guard it
-// if the token is missing or expired, the user gets sent back to /login
+/**
+ * Route guard hook — drop it at the top of any dashboard page.
+ * If the user isn't already in context, it fetches the profile using the
+ * stored token; if the token is missing or expired, the user is redirected
+ * back to /login.
+ */
 export const useUserAuth = () => {
   const { user, updateUser, clearUser } = useContext(UserContext);
   const navigate = useNavigate();
@@ -16,8 +19,8 @@ export const useUserAuth = () => {
 
     let isMounted = true;
 
-    axiosInstance.get(API_PATHS.AUTH.GET_PROFILE)
-      .then(({ data }) => {
+    getProfile()
+      .then((data) => {
         if (isMounted) updateUser(data);
       })
       .catch(() => {

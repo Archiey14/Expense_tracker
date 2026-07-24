@@ -2,35 +2,39 @@ import React, { useEffect, useState } from "react";
 import Input from "../inputs/Input";
 import TagInput from "../inputs/TagInput";
 import EmojiPickerPopup from "../inputs/EmojiPickerPopup";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
+import { getCategories } from "../../services/transactionService";
 
-// type: "income" | "expense"
-// initialValues (optional): { icon, category, source, amount, date } — pass this to edit an existing transaction
+/**
+ * Shared form for adding or editing an income or expense transaction.
+ * @param {string}   props.type             - "income" or "expense"
+ * @param {Function} props.onAddTransaction - Called with the final payload on submit
+ * @param {Object}   [props.initialValues]  - Pre-fills the form when editing an existing entry
+ */
 const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
   const isEditing = Boolean(initialValues);
 
-  const [icon, setIcon] = useState(initialValues?.icon || "");
+  const [icon, setIcon]   = useState(initialValues?.icon || "");
   const [label, setLabel] = useState(
     (type === "expense" ? initialValues?.category : initialValues?.source) || ""
-  ); // category (expense) or source (income)
+  ); // category for expense, source for income
   const [amount, setAmount] = useState(initialValues?.amount ?? "");
-  const [date, setDate] = useState(
+  const [date, setDate]     = useState(
     initialValues?.date ? initialValues.date.slice(0, 10) : ""
   );
-  const [error, setError] = useState("");
+  const [error, setError]         = useState("");
   const [tagOptions, setTagOptions] = useState([]);
 
-  const labelText = type === "expense" ? "Category" : "Source";
+  const labelText        = type === "expense" ? "Category" : "Source";
   const labelPlaceholder = type === "expense" ? "e.g. Groceries" : "e.g. Salary";
 
-  // Load the tags (categories/sources) this user has used before, so they
-  // show up as suggestions instead of being retyped from scratch every time
+  /**
+   * Loads previously used categories or sources to show as tag suggestions.
+   */
   useEffect(() => {
     const fetchTagOptions = async () => {
       try {
-        const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_CATEGORIES(type));
-        setTagOptions(response.data || []);
+        const data = await getCategories(type);
+        setTagOptions(data);
       } catch (error) {
         console.error("Failed to load existing categories:", error);
       }
@@ -38,6 +42,10 @@ const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
     fetchTagOptions();
   }, [type]);
 
+  /**
+   * Validates the form and calls onAddTransaction with the final payload.
+   * @param {Event} e - Form submit event
+   */
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -61,6 +69,7 @@ const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
       icon,
       amount: Number(amount),
       date,
+      // income uses "source", expense uses "category"
       ...(type === "expense" ? { category: label.trim() } : { source: label.trim() }),
     });
   };
@@ -76,8 +85,8 @@ const AddTransactionForm = ({ type, onAddTransaction, initialValues }) => {
         placeholder={labelPlaceholder}
         options={tagOptions}
         onSelectOption={(option) => {
-          // Bring back the icon that was used with this tag last time, but
-          // don't clobber an icon the user has already picked manually
+          // restore the icon used last time this tag was selected,
+          // but don't overwrite an icon the user has already picked manually
           if (option.icon && !icon) setIcon(option.icon);
         }}
       />

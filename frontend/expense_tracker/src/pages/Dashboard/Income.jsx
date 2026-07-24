@@ -4,39 +4,33 @@ import moment from "moment";
 import { LuPlus } from "react-icons/lu";
 import DashboardLayout from "../../components/layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
-import axiosInstance from "../../utils/axiosInstance";
-import { API_PATHS } from "../../utils/apiPaths";
 import Modal from "../../components/Modal";
 import AddTransactionForm from "../../components/forms/AddTransactionForm";
 import TransactionInfoCard from "../../components/cards/TransactionInfoCard";
 import TransactionFilters from "../../components/forms/TransactionFilters";
-
+import { getTransactions, addTransaction, updateTransaction, deleteTransaction } from "../../services/transactionService";
 import { exportToCSV } from "../../utils/helper";
 
 const Income = () => {
   useUserAuth();
 
-  const [incomes, setIncomes] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [incomes, setIncomes]           = useState([]);
+  const [loading, setLoading]           = useState(false);
+  const [isModalOpen, setIsModalOpen]   = useState(false);
   const [editingIncome, setEditingIncome] = useState(null);
 
   const [search, setSearch] = useState("");
-  const [month, setMonth] = useState("");
-  const [year, setYear] = useState("");
+  const [month, setMonth]   = useState("");
+  const [year, setYear]     = useState("");
 
+  /**
+   * Fetches income transactions from the service, applying any active filters.
+   */
   const fetchIncomes = async () => {
     setLoading(true);
     try {
-      const response = await axiosInstance.get(API_PATHS.TRANSACTIONS.GET_ALL, {
-        params: {
-          type: "income",
-          ...(month && { month }),
-          ...(year && { year }),
-          ...(search.trim() && { search: search.trim() }),
-        },
-      });
-      setIncomes(response.data || []);
+      const data = await getTransactions({ type: "income", month, year, search });
+      setIncomes(data);
     } catch (error) {
       console.error("Failed to fetch incomes:", error);
       toast.error("Failed to load income");
@@ -45,48 +39,57 @@ const Income = () => {
     }
   };
 
+  // debounce filter changes so we don't fire a request on every keystroke
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      fetchIncomes();
-    }, 300);
+    const timeout = setTimeout(() => fetchIncomes(), 300);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, year, search]);
 
+  /** Resets modal state */
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingIncome(null);
   };
 
+  /**
+   * Adds a new income entry and refreshes the list.
+   * @param {Object} income - Income payload from AddTransactionForm
+   */
   const handleAddIncome = async (income) => {
     try {
-      await axiosInstance.post(API_PATHS.TRANSACTIONS.ADD, income);
+      await addTransaction(income);
       closeModal();
       toast.success("Income added");
       fetchIncomes();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to add income";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to add income");
     }
   };
 
+  /**
+   * Saves edits to an existing income entry.
+   * @param {Object} income - Updated income payload
+   */
   const handleUpdateIncome = async (income) => {
     try {
-      await axiosInstance.put(API_PATHS.TRANSACTIONS.UPDATE(editingIncome._id), income);
+      await updateTransaction(editingIncome._id, income);
       closeModal();
       toast.success("Income updated");
       fetchIncomes();
     } catch (error) {
-      const message = error?.response?.data?.message || "Failed to update income";
-      toast.error(message);
+      toast.error(error?.response?.data?.message || "Failed to update income");
     }
   };
 
+  /**
+   * Deletes an income entry after user confirmation.
+   * @param {string} id - The income transaction's _id
+   */
   const handleDeleteIncome = async (id) => {
     if (!window.confirm("Delete this income entry?")) return;
-
     try {
-      await axiosInstance.delete(API_PATHS.TRANSACTIONS.DELETE(id));
+      await deleteTransaction(id);
       toast.success("Income deleted");
       setIncomes((prev) => prev.filter((item) => item._id !== id));
     } catch (error) {
@@ -116,14 +119,10 @@ const Income = () => {
             onExport={() => exportToCSV(incomes, "income.csv")}
           />
 
-          {loading && (
-            <p className="text-sm text-gray-400 mt-6">Loading...</p>
-          )}
+          {loading && <p className="text-sm text-gray-400 mt-6">Loading...</p>}
 
           {!loading && incomes.length === 0 && (
-            <p className="text-sm text-gray-400 mt-6">
-              No income matches these filters.
-            </p>
+            <p className="text-sm text-gray-400 mt-6">No income matches these filters.</p>
           )}
 
           <div className="mt-6">
@@ -136,10 +135,7 @@ const Income = () => {
                 amount={item.amount}
                 type="income"
                 onDelete={() => handleDeleteIncome(item._id)}
-                onEdit={() => {
-                  setEditingIncome(item);
-                  setIsModalOpen(true);
-                }}
+                onEdit={() => { setEditingIncome(item); setIsModalOpen(true); }}
               />
             ))}
           </div>

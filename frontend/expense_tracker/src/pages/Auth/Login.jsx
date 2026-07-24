@@ -3,16 +3,20 @@ import { useNavigate, Link } from 'react-router-dom'
 import AuthLayout from '../../components/layouts/AuthLayout'
 import Input from '../../components/inputs/Input'
 import { validateEmail, validatePassword } from '../../utils/helper'
-import axiosInstance from '../../utils/axiosInstance'
-import { API_PATHS } from '../../utils/apiPaths'
+import { login } from '../../services/authService'
 
 const Login = () => {
-  const [email, setEmail]       = useState("")
+  const [email, setEmail]     = useState("")
   const [password, setPassword] = useState("")
-  const [error, setError]       = useState(null)
+  const [error, setError]     = useState(null)
 
   const navigate = useNavigate()
 
+  /**
+   * Handles login form submission — validates inputs, calls the auth service,
+   * stores the returned token, then redirects to the dashboard.
+   * @param {Event} e - Form submit event
+   */
   const handleLogin = async (e) => {
     e.preventDefault()
 
@@ -28,7 +32,7 @@ const Login = () => {
     setError(null)
 
     try {
-      const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, { email, password })
+      const data = await login(email, password)
       localStorage.setItem("token", data.token)
       navigate("/dashboard")
     } catch (err) {
@@ -40,9 +44,7 @@ const Login = () => {
     <AuthLayout>
       <div className="w-full max-w-sm">
         <h3 className='text-2xl font-bold text-gray-900'>Welcome back</h3>
-        <p className='text-sm text-gray-400 mt-1.5 mb-8'>
-          Sign in to your account
-        </p>
+        <p className='text-sm text-gray-400 mt-1.5 mb-8'>Sign in to your account</p>
 
         <form onSubmit={handleLogin} className='space-y-5'>
           <Input
@@ -62,9 +64,7 @@ const Login = () => {
 
           {error && <p className='text-red-500 text-xs'>{error}</p>}
 
-          <button type='submit' className='btn-primary'>
-            Sign in
-          </button>
+          <button type='submit' className='btn-primary'>Sign in</button>
 
           <p className='text-sm text-gray-400 text-center'>
             Don't have an account?{" "}
