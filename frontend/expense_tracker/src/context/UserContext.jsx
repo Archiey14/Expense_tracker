@@ -8,10 +8,7 @@ const UserProvider = ({ children }) => {
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) { setLoading(false); return; }
 
     fetch("http://localhost:8000/api/auth/profile", {
       headers: { Authorization: `Bearer ${token}` },
@@ -22,11 +19,13 @@ const UserProvider = ({ children }) => {
       .finally(() => setLoading(false));
   }, []);
 
-  const updateUser = (userData) => setUser(userData);
-  const clearUser = () => setUser(null);
-
   return (
-    <UserContext.Provider value={{ user, updateUser, clearUser, loading }}>
+    <UserContext.Provider value={{
+      user,
+      loading,
+      updateUser: (data) => setUser(data),
+      clearUser: () => setUser(null),
+    }}>
       {children}
     </UserContext.Provider>
   );

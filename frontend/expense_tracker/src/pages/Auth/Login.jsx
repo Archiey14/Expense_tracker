@@ -1,60 +1,40 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import AuthLayout from '../../components/layouts/AuthLayout'
 import Input from '../../components/inputs/Input'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Link } from 'react-router-dom'
-import { validateEmail,validatePassword } from '../../utils/helper'
- 
+import { validateEmail, validatePassword } from '../../utils/helper'
+import axiosInstance from '../../utils/axiosInstance'
+import { API_PATHS } from '../../utils/apiPaths'
 
 const Login = () => {
-  const[email,setEmail] = useState("")
-  const[password,setPassword] = useState("")
-  const[error,setError] = useState(null)
+  const [email, setEmail]       = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError]       = useState(null)
 
   const navigate = useNavigate()
 
-  //Handle login form submit
-
   const handleLogin = async (e) => {
-  e.preventDefault();
+    e.preventDefault()
 
-  if (!validateEmail(email)) {
-    setError("Please enter a valid email address.")
-    return;
-  }
-
-  if (!validatePassword(password)) {
-    setError("Please enter a valid password")
-    return;
-  }
-
-  setError("")
-
-  try {
-    const response = await fetch("http://localhost:8000/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      setError(data.message || "Something went wrong")
+    if (!validateEmail(email)) {
+      setError("Please enter a valid email address.")
+      return
+    }
+    if (!validatePassword(password)) {
+      setError("Please enter a valid password.")
       return
     }
 
-    // Save token for authenticated requests later
-    localStorage.setItem("token", data.token)
-    navigate("/dashboard")
-  } catch (err) {
-    setError("Unable to connect to server")
-  }
-}
+    setError(null)
 
+    try {
+      const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, { email, password })
+      localStorage.setItem("token", data.token)
+      navigate("/dashboard")
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to connect to server")
+    }
+  }
 
   return (
     <AuthLayout>

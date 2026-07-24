@@ -1,29 +1,16 @@
-export const validateEmail = (email) =>{
-   const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/
-   return regex.test(email)
-}
+export const validateEmail = (email) =>
+  /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email);
 
-export const validatePassword = (password) => {
-  const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-  return regex.test(password);
-};
-
+export const validatePassword = (password) =>
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password);
 
 export const addThousandsSeparator = (num) => {
   if (num == null || isNaN(num)) return "";
-
-  const [integerPart, fractionalPart] = num.toString().split(".");
-  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-
-  return fractionalPart
-    ? `${formattedInteger}.${fractionalPart}`
-    : formattedInteger;
+  const [int, dec] = num.toString().split(".");
+  const formatted = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return dec ? `${formatted}.${dec}` : formatted;
 };
 
-// Fires one toast per category that's currently over budget, using the same
-// "₹X over budget this month" wording shown on the budget progress card.
-// Shared by the Dashboard and Budgets pages so the alert stays consistent
-// wherever budgets are fetched.
 export const notifyOverBudgets = (budgets, toast) => {
   budgets
     .filter((b) => b.status === "over")

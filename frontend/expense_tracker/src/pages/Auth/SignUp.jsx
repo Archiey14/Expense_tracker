@@ -4,20 +4,18 @@ import AuthLayout from '../../components/layouts/AuthLayout'
 import Input from '../../components/inputs/Input'
 import ProfilePhotoSelector from '../../components/inputs/ProfilePhotoSelector'
 import { validateEmail, validatePassword } from '../../utils/helper'
+import axiosInstance from '../../utils/axiosInstance'
+import { API_PATHS } from '../../utils/apiPaths'
 
 const SignUp = () => {
   const [profilePic, setProfilePic] = useState(null)
-  const [fullName, setFullName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState(null)
+  const [fullName, setFullName]     = useState("")
+  const [email, setEmail]           = useState("")
+  const [password, setPassword]     = useState("")
+  const [error, setError]           = useState(null)
 
   const navigate = useNavigate()
 
-  /**
-   * Handles the sign-up form submission
-   * @param {Event} e - The form submit event
-   */
   const handleSignUp = async (e) => {
     e.preventDefault()
 
@@ -25,7 +23,7 @@ const SignUp = () => {
       setError("Please enter your name")
       return
     }
-    if (!email || !validateEmail(email)) {
+    if (!validateEmail(email)) {
       setError("Please enter a valid email address")
       return
     }
@@ -36,32 +34,21 @@ const SignUp = () => {
 
     setError(null)
 
-    try{
+    try {
       const formData = new FormData()
-      formData.append("fullName",fullName)
-      formData.append("email",email)
-      formData.append("password",password)
-      if (profilePic) {
-        formData.append("profilePic", profilePic)
-      }
+      formData.append("fullName", fullName)
+      formData.append("email", email)
+      formData.append("password", password)
+      if (profilePic) formData.append("profilePic", profilePic)
 
-
-      const response = await fetch("http://localhost:8000/api/auth/signup",{
-        method:"POST",
-        body:formData,
+      const { data } = await axiosInstance.post(API_PATHS.AUTH.SIGNUP, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       })
 
-      const data = await response.json()
-
-      if(!response.ok){
-        setError(data.message||"Something went wrong")
-        return
-      }
-
-      localStorage.setItem("token",data.token)
+      localStorage.setItem("token", data.token)
       navigate("/dashboard")
-    }catch(err){
-      setError("Unable to connect to server")
+    } catch (err) {
+      setError(err?.response?.data?.message || "Unable to connect to server")
     }
   }
 
